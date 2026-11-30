@@ -75,17 +75,15 @@ def main():
     seeds, intervals = load_data("test.txt")
     seed_ranges_1 = [range(seed, seed + 1) for seed in seeds]
     seed_ranges_2 = [range(seeds[i], seeds[i] + seeds[i + 1]) for i in range(0, len(seeds), 2)]
+    
 
     # Verze 1
     # print(solve_brute_force(seed_ranges_1, intervals))
     # print(solve_brute_force(seed_ranges_2, intervals))
 
     # Verze 2
-    print(solve_border_points(seed_ranges_1, intervals))
+    # print(solve_border_points(seed_ranges_1, intervals))
     print(solve_border_points(seed_ranges_2, intervals))
-        
-        
-        
         
 if __name__ =="__main__":
     main()
