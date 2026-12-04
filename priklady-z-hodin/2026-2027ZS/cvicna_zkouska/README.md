@@ -7,8 +7,7 @@
 **Zakázáno:** jakékoli nástroje s LLM / AI a AI shrnutí (např. ChatGPT, Claude, Gemini, Copilot, Perplexity, AI Overview / AI summary ve vyhledávačích, AI doplňky v IDE), komunikace s jinými osobami a sdílení kódu.
 **Odevzdání:** jeden spustitelný soubor `reseni.py` (bez závislostí mimo standardní knihovnu); na konci zkoušky **zazipujte celou svou pracovní složku pod svým jménem** ve tvaru `prijmeni_jmeno.zip` (např. `novak_jan.zip`) a tento `.zip` soubor uložte na **Plochu** (*Desktop*), odkud se bude sbírat přes Veyon.
 
-> Toto je **cvičná** zkouška. Záměrně neobsahuje vzorové řešení — cílem je vyzkoušet si
-> rozsah, tempo a přesnost výstupu. Řešení si ověřuj proti referenčnímu výstupu v kapitole 4.
+> Toto je **cvičná** zkouška. Vzorové řešení pro společný rozbor v hodině je přiloženo v souboru [`reseni.py`](reseni.py). Řešení si můžeš ověřit proti referenčnímu výstupu v kapitole 4.
 
 ---
 
