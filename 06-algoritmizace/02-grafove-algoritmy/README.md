@@ -22,6 +22,19 @@ V paměti počítače nejčastěji reprezentujeme graf dvěma způsoby:
    * **Výhoda:** Paměťová složitost je pouze $O(V + E)$ a procházení sousedů vrcholu je velmi rychlé.
    * **Nevýhoda:** Zjištění existence konkrétní hrany $(u, v)$ vyžaduje projití sousedů vrcholu $u$, tedy $O(\deg(u))$.
 
+> **Tip – vrcholy jako klíče slovníku:** V Pythonu vrcholy nemusí být jen čísla `0..V-1`. Seznam sousednosti se přirozeně zapíše jako `dict[str, list[str]]`, kde klíčem je **jméno vrcholu** (město, jeskyně, uživatel):
+>
+> ```python
+> graf: dict[str, list[str]] = {
+>     "Praha": ["Brno", "Plzeň"],
+>     "Brno": ["Praha", "Ostrava"],
+>     "Ostrava": ["Brno"],
+>     "Plzeň": ["Praha"],
+> }
+> ```
+>
+> U neorientovaného grafu přidáváme hranu na obě strany (`graf["Praha"].append("Brno")` i `graf["Brno"].append("Praha")`). Procházení je pak stejné jako u číselných vrcholů – jen místo `range(V)` iterujeme přes klíče slovníku a místo pole vzdáleností použijeme `dict[str, int]`. Přesně takto je postavené cvičení 8 s jeskyněmi.
+
 ## BFS (Breadth-First Search) – Prohledávání do šířky
 
 BFS prohledává graf po „vrstvách“ podle vzdálenosti (počtu hran) od startovního vrcholu. Nejprve navštíví startovní vrchol (vrstva 0), poté všechny jeho přímé sousedy (vrstva 1), pak sousedy sousedů (vrstva 2) atd.
@@ -45,6 +58,7 @@ DFS se snaží jít vždy co nejdále po jedné větvi, dokud nenarazí na slep�
   2. Pro každého nenavštíveného souseda `v` rekurzivně zavolej DFS (nebo ho vlož na zásobník).
 * **Vlastnosti:** DFS **nezaručuje** nalezení nejkratší cesty, ale má menší paměťové nároky u hlubokých grafů a přirozeně prozkoumává celé větve.
 * **Využití:** Detekce cyklů v grafu, topologické řazení (např. pořadí kompilace/závislostí), hledání komponent souvislosti, generování všech cest.
+* **Detekce cyklu (zpětná hrana):** Vrcholům při DFS přiřadíme barvu podle stavu – **bílá** = dosud nenavštívený, **šedá** = právě rozpracovaný (leží na zásobníku rekurze), **černá** = zcela dokončený. Pokud DFS z vrcholu `u` narazí na souseda, který je **šedý**, vede tudy **zpětná hrana** a graf obsahuje cyklus. U neorientovaného grafu je nutné přeskočit hranu, po které jsme do `u` přišli (jinak by každá hrana vypadala jako cyklus).
 * **Složitost:** Časová $O(V + E)$, paměťová $O(V)$.
 
 ## Dijkstrův algoritmus
@@ -59,6 +73,18 @@ Slouží k nalezení nejkratší cesty v **ohodnoceném** grafu, kde mají hrany
   3. Pro každou odchozí hranu $(u, v)$ s vahou $w$ ověř, zda cesta přes `u` není kratší: pokud $d + w < \text{vzd}[v]$, aktualizuj $\text{vzd}[v] = d + w$, zapamatuj si předchůdce `pred[v] = u` a vlož `(vzd[v], v)` do prioritní fronty.
 * **Složitost:** Časová $O((V + E) \log V)$ (pro souvislé grafy zjednodušeně $O(E \log V)$), paměťová $O(V + E)$.
 
+## A* (A-star) algoritmus
+
+A* je informovaný vyhledávací algoritmus, který rozšiřuje Dijkstrův algoritmus o **heuristiku** (odhad zbývající vzdálenosti do cíle). Zatímco Dijkstra prohledává graf rovnoměrně do všech směrů, A* upřednostňuje vrcholy, které leží směrem k cíli.
+
+* **Hodnoticí funkce:** Pro každý vrchol $n$ počítá $f(n) = g(n) + h(n)$, kde:
+  * $g(n)$ je dosavadní přesná cena cesty ze startu do vrcholu $n$,
+  * $h(n)$ je heuristický odhad ceny z $n$ do cíle (např. vzdušná / euklidovská vzdálenost na mapě).
+* **Přípustná heuristika (Admissible):** Aby A* zaručil nalezení optimální (nejkratší) cesty, nesmí heuristika $h(n)$ nikdy **nadhodnocovat** skutečnou cenu cesty do cíle ($h(n) \le h^*(n)$).
+* **Datová struktura:** Prioritní fronta (`heapq`), řazená podle $f(n) = g(n) + h(n)$.
+* **Využití:** Navigace v mapách, hledání cest ve hrách (pathfinding na mřížce), robotika.
+* **Složitost:** V nejhorším případě $O(E \log V)$ (jako Dijkstra při $h(n) = 0$), v praxi s dobrou heuristikou výrazně rychlejší, protože navštíví jen zlomek vrcholů.
+
 ---
 
 ### Přehledové srovnání algoritmů
@@ -68,6 +94,7 @@ Slouží k nalezení nejkratší cesty v **ohodnoceném** grafu, kde mají hrany
 | **BFS** | Fronta (`deque`) | Neohodnocený | **Ano** (počet hran) | $O(V + E)$ | Nejkratší cesta v bludišti, úrovně |
 | **DFS** | Zásobník / Rekurze | Libovolné | **Ne** | $O(V + E)$ | Cykly, topologické řazení, všechny cesty |
 | **Dijkstra** | Prioritní fronta (`heapq`) | Nezáp. ($\ge 0$) | **Ano** (součet vah) | $O(E \log V)$ | Navigace, mapy, síťové směrování |
+| **A\*** | Prioritní fronta (`heapq`) | Nezáp. ($\ge 0$) | **Ano** (při přípustné $h$) | $O(E \log V)$ (v praxi méně) | Mapy, hry (pathfinding s cílem) |
 
 ---
 
@@ -76,6 +103,46 @@ Slouží k nalezení nejkratší cesty v **ohodnoceném** grafu, kde mají hrany
 Představte si, že hledáte někoho v budově:
 * **BFS:** Prohledáte celé přízemí, pak celé první patro, pak celé druhé patro...
 * **DFS:** Vběhnete do prvních dveří, běžíte chodbou až na konec, pak do schodů až na půdu, a když narazíte na zeď, vracíte se o křižovatku zpět.
+
+---
+
+## Hledání cest na mřížce (2D grid / bludiště)
+
+Řada úloh není zadaná jako seznam hran, ale jako **2D mřížka** – bludiště, mapa terénu, šachovnice, pole ve hře. Graf z ní vznikne implicitně: každá buňka `(r, c)` je vrchol a hrany vedou na její sousedy. Stěny (v bludišti znak `#`) v grafu vůbec nejsou – při generování sousedů je prostě přeskočíme.
+
+### Reprezentace sousedů pomocí 4 směrů (dr, dc)
+
+Pohyby zapíšeme jako pole posunů, což nahradí čtyři opakované `if` bloky:
+
+```python
+SMERY = ((-1, 0), (1, 0), (0, -1), (0, 1))  # nahoru, dolů, vlevo, vpravo
+
+def sousedi(r: int, c: int, radky: int, sloupce: int) -> list[tuple[int, int]]:
+    return [(r + dr, c + dc) for dr, dc in SMERY
+            if 0 <= r + dr < radky and 0 <= c + dc < sloupce]
+```
+
+Podmínka `0 <= ... < rozměr` je jediná ochrana proti vylezení z mřížky. Pro 8 směrů stačí přidat i diagonály `(±1, ±1)` – heuristika se pak musí změnit (viz níže).
+
+### Jaký algoritmus zvolit
+
+* **Bludiště bez cen (každý krok = 1):** BFS s `collections.deque`. Procházení po vrstvách zaručí nejmenší počet kroků a heuristika není potřeba.
+* **Mapa s cenou průchodu buňkou:** Dijkstra (cíl neznáme / počítáme vzdálenosti všude) nebo A* (cíl známe a chceme prozkoumat méně buněk).
+* **Cena startu:** obvykle se platí až cena *vstupní* buňky, start má cenu 0 – při sčítání se to snadno splete.
+
+### Manhattanská heuristika pro A*
+
+Pro pohyb po 4 směrech je nejmenší možný počet kroků mezi buňkami `a` a `b` roven
+
+$$h(a) = |a_r - b_r| + |a_c - b_c|,$$
+
+tedy **Manhattanská vzdálenost** („taxíkem po mřížce“). Protože každý krok stojí alespoň 1, heuristika nikdy nepřestřelí skutečnou cenu do cíle – je **přípustná**, a A* proto najde optimální cestu. Pokud by některá buňka stála méně než 1, musíme `h` vynásobit minimální cenou kroku, jinak by heuristika přestala být přípustná. Pro 8 směrů s diagonálou za cenu 1 se používá *octile* vzdálenost.
+
+### Kde to najdete v praxi
+
+* `bludiste_grid.py` a `bludiste_grid.cpp` (tato složka) – kompletní ukázky v Pythonu i C++17: BFS v neohodnoceném bludišti s vykreslením cesty a srovnání Dijkstry s A* na mapě terénu (počet navštívených buněk vs. cena cesty).
+* `../../priklady-z-hodin/2026-2027ZS/cvicne_priklady/8_grafove_algoritmy_a_jeskyne/` – BFS, DFS s generátorem a Dijkstra na grafu jeskyní s pojmenovanými vrcholy (`dict[str, set[str]]`).
+* `../../priklady-z-hodin/2026-2027ZS/aoc2021_15/` – Advent of Code 2021, den 15: Dijkstra na 2D mapě rizik, kde jsou ceny přímo v buňkách.
 
 ---
 

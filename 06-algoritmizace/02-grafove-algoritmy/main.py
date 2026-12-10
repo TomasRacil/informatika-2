@@ -1,4 +1,5 @@
 from collections import defaultdict, deque
+from collections.abc import Callable
 from dataclasses import dataclass
 import heapq
 import math
@@ -102,6 +103,56 @@ class Graf:
 
             print("Cesta:", " -> ".join(map(str, cesta)))
 
+    def a_star(
+        self,
+        start: int,
+        cil: int,
+        heuristika: Callable[[int, int], float],
+    ) -> None:
+        """A* algoritmus: nejkratší cesta s využitím heuristiky h(u, cil)."""
+        print(f"--- A* (Z {start} do {cil}) ---")
+
+        g_skore: dict[int, float] = {vrchol: math.inf for vrchol in self._seznam_sousedu}
+        for hrany in self._seznam_sousedu.values():
+            for hrana in hrany:
+                g_skore.setdefault(hrana.cil, math.inf)
+        g_skore[start] = 0
+
+        predchudci: dict[int, int] = {}
+        # Prioritní fronta ukládá (f_skore, g_skore, vrchol)
+        pq: list[tuple[float, float, int]] = [(heuristika(start, cil), 0, start)]
+
+        while pq:
+            _, aktualni_g, aktualni_vrchol = heapq.heappop(pq)
+
+            if aktualni_g > g_skore[aktualni_vrchol]:
+                continue
+
+            if aktualni_vrchol == cil:
+                break
+
+            for hrana in self._seznam_sousedu[aktualni_vrchol]:
+                nove_g = aktualni_g + hrana.vaha
+                if nove_g < g_skore[hrana.cil]:
+                    g_skore[hrana.cil] = nove_g
+                    predchudci[hrana.cil] = aktualni_vrchol
+                    f_skore = nove_g + heuristika(hrana.cil, cil)
+                    heapq.heappush(pq, (f_skore, nove_g, hrana.cil))
+
+        if g_skore.get(cil, math.inf) == math.inf:
+            print("Cesta neexistuje.")
+        else:
+            print(f"Nejkratší vzdálenost: {int(g_skore[cil])}")
+            cesta: list[int] = []
+            aktualni: int | None = cil
+            while aktualni is not None:
+                cesta.append(aktualni)
+                if aktualni == start:
+                    break
+                aktualni = predchudci.get(aktualni)
+            cesta.reverse()
+            print("Cesta:", " -> ".join(map(str, cesta)))
+
 
 if __name__ == "__main__":
     g = Graf()
@@ -136,3 +187,7 @@ if __name__ == "__main__":
     # Ukázka Dijkstra (hledá nejkratší cestu podle vah)
     # Očekáváno: 0 -> 1 -> 3 -> 5 nebo 0 -> 2 -> 3 -> 5 (Vzdálenost: 7)
     g.dijkstra(0, 5)
+
+    # Ukázka A* (přípustná heuristika: odhad zbývající ceny do cíle 5)
+    odhad_do_5 = {0: 6, 1: 3, 2: 4, 3: 2, 4: 3, 5: 0}
+    g.a_star(0, 5, lambda u, _: odhad_do_5.get(u, 0))
